@@ -1,38 +1,22 @@
-# Backend TempMail `@yusriirawan.my.id` (Cloudflare Email Worker)
+# Backend TempMail `@yusriirawan.my.id` (Cloudflare Email Worker + D1)
 
-GitHub Pages bersifat statis sehingga tidak bisa menerima protokol SMTP secara langsung. Folder ini berisi **Cloudflare Email Worker** gratis untuk menangkap seluruh email masuk (`*@yusriirawan.my.id`), menyimpannya sementara selama 1 jam di Cloudflare KV, dan menyajikannya lewat JSON API ke `https://yusriirawan.my.id/tempmail.html`.
+Folder ini berisi **Cloudflare Email Worker** gratis dengan penyimpanan **Cloudflare D1** (SQLite serverless *strongly consistent*) agar email masuk ke `*@yusriirawan.my.id` langsung terbaca di `https://yusriirawan.my.id/tempmail.html` dalam hitungan detik tanpa jeda cache KV.
 
-## Langkah Setup (Gratis di Cloudflare Free Tier)
+## Langkah Setup / Upgrade ke D1 (Gratis di Cloudflare Free Tier)
 
-1. **Aktifkan Cloudflare Email Routing** untuk domain `yusriirawan.my.id`:
-   - Buka Cloudflare Dashboard > pilih zona `yusriirawan.my.id` > **Email** > **Email Routing**.
-   - Klik **Enable Email Routing** dan biarkan Cloudflare menambahkan DNS record MX & SPF otomatis.
-
-2. **Buat KV Namespace & Deploy Worker**:
+1. **Buat database D1**:
    ```bat
    cd /d "D:\agy project\claude skill\my web\yusriirawan-main\yusriirawan-main\cloudflare-worker"
-   npx wrangler login
-   npx wrangler kv namespace create TEMPMAIL_KV
+   npx wrangler d1 create tempmail_db
    ```
-   - Salin `id` KV yang muncul, lalu tempel menggantikan `REPLACE_WITH_YOUR_KV_NAMESPACE_ID` di `wrangler.toml`.
-   - Deploy worker:
-     ```bat
-     npx wrangler deploy
-     ```
-   - Catat URL Worker hasil deploy (misalnya `https://yusri-tempmail-api.<akun>.workers.dev`), atau pasangkan Custom Domain `tempmail-api.yusriirawan.my.id` pada menu **Workers & Pages > Triggers**.
+   - Salin nilai `database_id` yang muncul di terminal, lalu tempel menggantikan `REPLACE_WITH_YOUR_D1_DATABASE_ID` pada `wrangler.toml`.
+   - Tabel `messages` dibuat otomatis saat Worker pertama kali menerima atau membaca request (tidak perlu migrasi manual).
 
-3. **Hubungkan Catch-All ke Worker**:
-   - Kembali ke **Email Routing > Routing rules > Catch-all address**.
-   - Aktifkan Catch-all, pilih Action: **Send to a Worker**, lalu pilih `yusri-tempmail-api`.
+2. **Deploy Worker**:
+   ```bat
+   npx wrangler deploy
+   ```
 
-4. **Sambungkan ke `tempmail.html`**:
-   - Buka `https://yusriirawan.my.id/tempmail.html`.
-   - Klik tombol **API Mail** di kanan atas, tempel URL Worker Anda, lalu klik **Uji & Simpan**.
-   - (Opsional) Jika ingin langsung otomatis aktif untuk semua pengunjung tanpa isi manual, isi konstanta `DEFAULT_API_BASE` di `tempmail.html` dengan URL Worker Anda.
-
-## Opsional: Lindungi API dengan Token
-Jika hanya ingin dipakai pribadi, jalankan:
-```bat
-npx wrangler secret put API_TOKEN
-```
-Lalu masukkan token yang sama di kolom **API Token** pada menu **API Mail** di `tempmail.html`.
+3. **Pastikan Email Routing Catch-all aktif**:
+   - Di Cloudflare Dashboard > `yusriirawan.my.id` > **Email** > **Email Routing** > **Routing rules** > **Catch-all address**.
+   - Action: **Send to a Worker** -> **`yusri-tempmail-api`** (status **Active**).

@@ -1,6 +1,8 @@
 const MAX_RAW_BYTES = 512 * 1024;
 const MAX_MESSAGES_PER_INBOX = 25;
-const MESSAGE_TTL_SECONDS = 3600;
+const MESSAGE_TTL_MS = 3600 * 1000;
+
+let schemaReady = false;
 
 function corsHeaders(env, reqOrigin) {
   const allowed = (env.ALLOWED_ORIGIN || 'https://yusriirawan.my.id').split(',').map((s) => s.trim());
@@ -9,6 +11,8 @@ function corsHeaders(env, reqOrigin) {
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Methods': 'GET, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Cache-Control': 'no-store, no-cache, must-revalidate',
+    'Pragma': 'no-cache',
     'Vary': 'Origin'
   };
 }
@@ -21,6 +25,35 @@ function jsonResponse(body, status, env, reqOrigin) {
       ...corsHeaders(env, reqOrigin)
     }
   });
+}
+
+async function ensureSchema(db) {
+  if (schemaReady) return;
+  await db.batch([
+    db.prepare(`
+      CREATE TABLE IF NOT EXISTS messages (
+        id TEXT PRIMARY KEY,
+        recipient TEXT NOT NULL,
+        sender TEXT NOT NULL,
+        subject TEXT NOT NULL,
+        date TEXT NOT NULL,
+        text_body TEXT NOT NULL,
+        html_body TEXT NOT NULL,
+        raw_body TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        expires_at INTEGER NOT NULL
+      )
+    `),
+    db.prepare(`
+      CREATE INDEX IF NOT EXISTS idx_messages_recipient_created
+      ON messages (recipient, created_at DESC)
+    `),
+    db.prepare(`
+      CREATE INDEX IF NOT EXISTS idx_messages_expires
+      ON messages (expires_at)
+    `)
+  ]);
+  schemaReady = true;
 }
 
 function normalizeEmail(raw, domain) {
@@ -155,35 +188,35 @@ function isAuthorized(request, env) {
 
 export default {
   async email(message, env) {
+    if (!env.TEMPMAIL_DB) return;
     const domain = env.DOMAIN || 'yusriirawan.my.id';
     const recipient = normalizeEmail(message.to, domain);
     if (!recipient) return;
 
+    await ensureSchema(env.TEMPMAIL_DB);
+
     const raw = await readStreamBounded(message.raw, MAX_RAW_BYTES);
     const { text, html } = extractMimeParts(raw);
-    const id = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
+    const now = Date.now();
+    const id = `${now}-${crypto.randomUUID().slice(0, 8)}`;
     const subject = decodeRfc2047(message.headers.get('subject') || '(Tanpa subjek)');
-    const from = decodeRfc2047(message.headers.get('from') || message.from || 'unknown');
-    const date = new Date().toISOString();
+    const sender = decodeRfc2047(message.headers.get('from') || message.from || 'unknown');
+    const date = new Date(now).toISOString();
+    const expiresAt = now + MESSAGE_TTL_MS;
 
-    const record = { id, to: recipient, from, subject, date, text, html, raw };
-    const msgKey = `msg:${recipient}:${id}`;
-    const idxKey = `idx:${recipient}`;
-
-    await env.TEMPMAIL_KV.put(msgKey, JSON.stringify(record), { expirationTtl: MESSAGE_TTL_SECONDS });
-
-    const existingRaw = await env.TEMPMAIL_KV.get(idxKey);
-    const index = existingRaw ? JSON.parse(existingRaw) : [];
-    const summary = {
-      id,
-      to: recipient,
-      from,
-      subject,
-      date,
-      text: (text || '').slice(0, 220)
-    };
-    const nextIndex = [summary, ...index].slice(0, MAX_MESSAGES_PER_INBOX);
-    await env.TEMPMAIL_KV.put(idxKey, JSON.stringify(nextIndex), { expirationTtl: MESSAGE_TTL_SECONDS });
+    await env.TEMPMAIL_DB.batch([
+      env.TEMPMAIL_DB.prepare(`
+        INSERT INTO messages (id, recipient, sender, subject, date, text_body, html_body, raw_body, created_at, expires_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).bind(id, recipient, sender, subject, date, text, html, raw, now, expiresAt),
+      env.TEMPMAIL_DB.prepare('DELETE FROM messages WHERE expires_at < ?').bind(now),
+      env.TEMPMAIL_DB.prepare(`
+        DELETE FROM messages
+        WHERE recipient = ? AND id NOT IN (
+          SELECT id FROM messages WHERE recipient = ? ORDER BY created_at DESC LIMIT ?
+        )
+      `).bind(recipient, recipient, MAX_MESSAGES_PER_INBOX)
+    ]);
   },
 
   async fetch(request, env) {
@@ -196,11 +229,18 @@ export default {
       return jsonResponse({ error: 'Unauthorized' }, 401, env, origin);
     }
 
+    if (!env.TEMPMAIL_DB) {
+      return jsonResponse({ error: 'Binding TEMPMAIL_DB (D1) belum dikonfigurasi' }, 500, env, origin);
+    }
+
+    await ensureSchema(env.TEMPMAIL_DB);
+
     const url = new URL(request.url);
     const domain = env.DOMAIN || 'yusriirawan.my.id';
+    const now = Date.now();
 
     if (request.method === 'GET' && url.pathname === '/api/health') {
-      return jsonResponse({ ok: true, domain }, 200, env, origin);
+      return jsonResponse({ ok: true, domain, storage: 'd1' }, 200, env, origin);
     }
 
     if (url.pathname === '/api/messages') {
@@ -209,19 +249,31 @@ export default {
         return jsonResponse({ error: `Parameter 'to' harus berakhiran @${domain}` }, 400, env, origin);
       }
 
-      const idxKey = `idx:${recipient}`;
       if (request.method === 'GET') {
-        const rawIdx = await env.TEMPMAIL_KV.get(idxKey);
-        const messages = rawIdx ? JSON.parse(rawIdx) : [];
+        const { results } = await env.TEMPMAIL_DB.prepare(`
+          SELECT id, recipient AS to_addr, sender AS from_addr, subject, date, text_body, html_body
+          FROM messages
+          WHERE recipient = ? AND expires_at > ?
+          ORDER BY created_at DESC
+          LIMIT ?
+        `).bind(recipient, now, MAX_MESSAGES_PER_INBOX).all();
+
+        const messages = (results || []).map((r) => ({
+          id: r.id,
+          to: r.to_addr,
+          from: r.from_addr,
+          subject: r.subject,
+          date: r.date,
+          text: r.text_body,
+          html: r.html_body
+        }));
+
         return jsonResponse({ address: recipient, messages }, 200, env, origin);
       }
 
       if (request.method === 'DELETE') {
-        const rawIdx = await env.TEMPMAIL_KV.get(idxKey);
-        const messages = rawIdx ? JSON.parse(rawIdx) : [];
-        await Promise.all(messages.map((m) => env.TEMPMAIL_KV.delete(`msg:${recipient}:${m.id}`)));
-        await env.TEMPMAIL_KV.delete(idxKey);
-        return jsonResponse({ ok: true, deleted: messages.length }, 200, env, origin);
+        const res = await env.TEMPMAIL_DB.prepare('DELETE FROM messages WHERE recipient = ?').bind(recipient).run();
+        return jsonResponse({ ok: true, deleted: res.meta?.changes || 0 }, 200, env, origin);
       }
     }
 
@@ -232,24 +284,32 @@ export default {
         return jsonResponse({ error: 'ID pesan dan parameter to wajib valid' }, 400, env, origin);
       }
 
-      const msgKey = `msg:${recipient}:${id}`;
       if (request.method === 'GET') {
-        const rawMsg = await env.TEMPMAIL_KV.get(msgKey);
-        if (!rawMsg) return jsonResponse({ error: 'Pesan tidak ditemukan atau sudah kedaluwarsa' }, 404, env, origin);
-        return new Response(rawMsg, {
-          status: 200,
-          headers: { 'Content-Type': 'application/json; charset=utf-8', ...corsHeaders(env, origin) }
-        });
+        const row = await env.TEMPMAIL_DB.prepare(`
+          SELECT id, recipient AS to_addr, sender AS from_addr, subject, date, text_body, html_body, raw_body
+          FROM messages
+          WHERE id = ? AND recipient = ? AND expires_at > ?
+          LIMIT 1
+        `).bind(id, recipient, now).first();
+
+        if (!row) {
+          return jsonResponse({ error: 'Pesan tidak ditemukan atau sudah kedaluwarsa' }, 404, env, origin);
+        }
+
+        return jsonResponse({
+          id: row.id,
+          to: row.to_addr,
+          from: row.from_addr,
+          subject: row.subject,
+          date: row.date,
+          text: row.text_body,
+          html: row.html_body,
+          raw: row.raw_body
+        }, 200, env, origin);
       }
 
       if (request.method === 'DELETE') {
-        await env.TEMPMAIL_KV.delete(msgKey);
-        const idxKey = `idx:${recipient}`;
-        const rawIdx = await env.TEMPMAIL_KV.get(idxKey);
-        if (rawIdx) {
-          const next = JSON.parse(rawIdx).filter((m) => m.id !== id);
-          await env.TEMPMAIL_KV.put(idxKey, JSON.stringify(next), { expirationTtl: MESSAGE_TTL_SECONDS });
-        }
+        await env.TEMPMAIL_DB.prepare('DELETE FROM messages WHERE id = ? AND recipient = ?').bind(id, recipient).run();
         return jsonResponse({ ok: true, id }, 200, env, origin);
       }
     }

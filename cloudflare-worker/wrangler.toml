@@ -6,7 +6,8 @@ compatibility_date = "2025-05-01"
 DOMAIN = "yusriirawan.my.id"
 ALLOWED_ORIGIN = "https://yusriirawan.my.id"
 
-# Ganti id di bawah setelah menjalankan: npx wrangler kv namespace create TEMPMAIL_KV
-[[kv_namespaces]]
-binding = "TEMPMAIL_KV"
-id = "c7faee279bfc42bc9b7d98fcbf060704"
+# Ganti database_id di bawah setelah menjalankan: npx wrangler d1 create tempmail_db
+[[d1_databases]]
+binding = "TEMPMAIL_DB"
+database_name = "tempmail_db"
+database_id = "18f07820-9f98-4b11-8635-de9a1f6579b2"
