@@ -1028,10 +1028,45 @@
         moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 6.8 6.8 0 0 0 20 14.5Z"/>'
       };
 
-      const PREFIX_WORDS = [
-        'awan', 'kilat', 'petir', 'langit', 'senja', 'fajar', 'kuro', 'sora',
-        'raijin', 'kaze', 'hikari', 'nova', 'pixel', 'zen', 'delta', 'sigma'
+      const FIRST_NAMES = [
+        'adi', 'agus', 'alif', 'amira', 'andika', 'arief', 'arya', 'aulia',
+        'bagas', 'bayu', 'bima', 'budi', 'candra', 'citra', 'clara', 'daffa',
+        'dewi', 'dimas', 'dina', 'eka', 'fajar', 'farhan', 'fiona', 'galih',
+        'gilang', 'hana', 'hendra', 'ilham', 'indah', 'indra', 'irfan', 'kevin',
+        'kirana', 'lara', 'luthfi', 'maya', 'nabila', 'nadia', 'naufal', 'putra',
+        'putri', 'rafi', 'rama', 'rani', 'rendi', 'reza', 'rina', 'rizky',
+        'salsa', 'satria', 'sinta', 'tari', 'tiara', 'wahyu', 'yoga', 'zahra'
       ];
+
+      const LAST_NAMES = [
+        'akbar', 'ananda', 'anggra', 'arsyad', 'azhar', 'cahya', 'darma', 'fauzi',
+        'firmans', 'gunawan', 'hakim', 'halim', 'hidayat', 'irawan', 'iskandar', 'jaya',
+        'kurnia', 'kusuma', 'lestari', 'mahendra', 'maulana', 'nugraha', 'nugroho', 'permata',
+        'pradana', 'pramono', 'pratama', 'purnama', 'rahma', 'rahman', 'ramadhan', 'santoso',
+        'saputra', 'sari', 'setiawan', 'siregar', 'surya', 'utama', 'wibowo', 'wijaya'
+      ];
+
+      const ADJECTIVES = [
+        'amber', 'arctic', 'astral', 'azure', 'blazing', 'bold', 'breezy', 'bright',
+        'calm', 'cedar', 'cinder', 'cobalt', 'coral', 'crisp', 'cyber', 'dusk',
+        'echo', 'ember', 'frost', 'golden', 'hollow', 'hyper', 'indigo', 'ivory',
+        'jade', 'keen', 'lunar', 'mint', 'misty', 'neon', 'nimble', 'noble',
+        'opal', 'polar', 'prism', 'pulse', 'rapid', 'ruby', 'sable', 'silver',
+        'solar', 'spark', 'static', 'stellar', 'storm', 'swift', 'velvet', 'vivid'
+      ];
+
+      const NOUNS = [
+        'anchor', 'arrow', 'atlas', 'aurora', 'beacon', 'blade', 'breeze', 'canyon',
+        'cipher', 'cloud', 'comet', 'compass', 'cosmos', 'crest', 'drift', 'falcon',
+        'flare', 'flint', 'forge', 'glacier', 'harbor', 'horizon', 'keel', 'lantern',
+        'lotus', 'lynx', 'matrix', 'meteor', 'nebula', 'nexus', 'orbit', 'osprey',
+        'peak', 'phoenix', 'prism', 'quasar', 'raven', 'ridge', 'ripple', 'river',
+        'rover', 'signal', 'spire', 'summit', 'thunder', 'tide', 'vector', 'zephyr'
+      ];
+
+      const CONSONANTS = 'bcdfghjklmnpqrstvwxyz';
+      const VOWELS = 'aeiou';
+      const ALNUM = 'abcdefghjkmnpqrstuvwxyz23456789';
 
       const els = {
         root: document.documentElement,
@@ -1099,10 +1134,63 @@
         return Math.floor(Math.random() * max);
       }
 
+      function pick(list) {
+        return list[randomInt(list.length)];
+      }
+
+      function randomDigits(len) {
+        let out = '';
+        for (let i = 0; i < len; i++) out += String(randomInt(10));
+        return out;
+      }
+
+      function makePronounceable(syllables) {
+        let out = '';
+        for (let i = 0; i < syllables; i++) {
+          out += CONSONANTS[randomInt(CONSONANTS.length)];
+          out += VOWELS[randomInt(VOWELS.length)];
+          if (i === syllables - 1 && randomInt(3) === 0) {
+            out += 'nrsmlkt'[randomInt(7)];
+          }
+        }
+        return out;
+      }
+
       function generatePrefix() {
-        const word = PREFIX_WORDS[randomInt(PREFIX_WORDS.length)];
-        const num = String(1000 + randomInt(9000));
-        return `${word}.${num}`;
+        const recent = new Set([state.address, ...state.history]);
+        for (let attempt = 0; attempt < 8; attempt++) {
+          const mode = randomInt(4);
+          const sep = pick(['.', '_', '', '-']);
+          let candidate = '';
+
+          if (mode === 0) {
+            const base = makePronounceable(3 + randomInt(2));
+            const numLen = 2 + randomInt(3);
+            candidate = `${base}${randomInt(2) ? '.' : ''}${randomDigits(numLen)}`;
+          } else if (mode === 1) {
+            const first = pick(FIRST_NAMES);
+            const last = pick(LAST_NAMES);
+            const useDigits = randomInt(3) !== 0;
+            const digits = useDigits ? randomDigits(2 + randomInt(2)) : '';
+            candidate = `${first}${sep === '-' ? '.' : sep}${last}${digits}`;
+          } else if (mode === 2) {
+            const adj = pick(ADJECTIVES);
+            const noun = pick(NOUNS);
+            const digits = randomInt(4) !== 0 ? randomDigits(2 + randomInt(2)) : '';
+            candidate = `${adj}${sep}${noun}${digits}`;
+          } else {
+            const len = 8 + randomInt(3);
+            let token = CONSONANTS[randomInt(CONSONANTS.length)];
+            for (let i = 1; i < len; i++) token += ALNUM[randomInt(ALNUM.length)];
+            candidate = token;
+          }
+
+          candidate = sanitizePrefix(candidate);
+          if (candidate.length >= 3 && !recent.has(`${candidate}@${DOMAIN}`)) {
+            return candidate;
+          }
+        }
+        return `${makePronounceable(3)}${randomDigits(4)}`;
       }
 
       function sanitizePrefix(raw) {
