@@ -14,9 +14,11 @@ function copyStaticSiteFolders(): Plugin {
       const rootDir = process.cwd();
       if (!fs.existsSync(outDir)) return;
 
-      const cnameSrc = path.join(rootDir, 'CNAME');
-      if (fs.existsSync(cnameSrc)) {
-        fs.copyFileSync(cnameSrc, path.join(outDir, 'CNAME'));
+      for (const fileName of ['CNAME', 'tempmail.html']) {
+        const srcFile = path.join(rootDir, fileName);
+        if (fs.existsSync(srcFile)) {
+          fs.copyFileSync(srcFile, path.join(outDir, fileName));
+        }
       }
 
       for (const dirName of ['assets', 'pages']) {
@@ -42,6 +44,8 @@ function devHtmlFallbackPlugin(): Plugin {
             req.url = `/pages/matematika/perkalian.html${suffix}`;
           } else if (parsedUrl === '/pembelajaranMTK') {
             req.url = `/pages/matematika/pembelajaranMTK.html${suffix}`;
+          } else if (parsedUrl === '/tempmail') {
+            req.url = `/tempmail.html${suffix}`;
           }
         }
         next();

@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TempMail @yusriirawan.my.id | AWAN Disposable Email</title>
+  <meta name="description" content="Layanan alamat email sementara dengan custom domain @yusriirawan.my.id. Buat alamat instan, salin sekali klik, dan baca kotak masuk sementara." />
+  <link rel="icon" type="image/png" href="assets/images/awan.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --f-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+      --f-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --bg: #080B14;
+      --bg-elevated: #0F1424;
+      --surface: #131A2E;
+      --surface-subtle: #1A233D;
+      --ink: #F8FAFC;
+      --muted: #B6C2D6;
+      --gold: #FACC15;
+      --gold-hover: #FDE047;
+      --gold-ink: #090B14;
+      --gold-text: #FACC15;
+      --electric: #38BDF8;
+      --emerald: #34D399;
+      --danger: #F87171;
+      --border: rgba(255, 255, 255, 0.14);
+      --border-strong: rgba(250, 204, 21, 0.38);
+      --focus-ring: #FACC15;
+      --logo-surface: #FFFFFF;
+      --shadow-card: 0 22px 48px -20px rgba(0, 0, 0, 0.7);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html[data-theme="light"] {
+      --bg: #FBF6EC;
+      --bg-elevated: #FFFFFF;
+      --surface: #FFFFFF;
+      --surface-subtle: #F3EBDC;
+      --ink: #141311;
+      --muted: #46423A;
+      --gold: #F5B700;
+      --gold-hover: #E0A800;
+      --gold-ink: #141311;
+      --gold-text: #9A4A03;
+      --electric: #0369A1;
+      --emerald: #047857;
+      --danger: #B91C1C;
+      --border: rgba(20, 19, 17, 0.16);
+      --border-strong: rgba(20, 19, 17, 0.34);
+      --focus-ring: #0369A1;
+      --shadow-card: 0 18px 40px -20px rgba(20, 19, 17, 0.22);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
+
+    body {
+      font-family: var(--f-body);
+      background:
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(250, 204, 21, 0.11), transparent 70%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.55;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button, a {
+      cursor: pointer;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 74px;
+      padding: 0 clamp(16px, 4vw, 48px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink);
+      min-width: 0;
+    }
+
+    .brand-tile {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--logo-surface);
+      border: 1.5px solid var(--border);
+      padding: 5px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand-title {
+      font-family: var(--f-display);
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-family: var(--f-mono);
+      font-size: 0.72rem;
+      color: var(--gold-text);
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+
+    .status-pill[data-state="live"] {
+      color: var(--emerald);
+      border-color: color-mix(in srgb, var(--emerald) 45%, transparent);
+    }
+
+    .status-pill[data-state="live"] .status-dot {
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    .status-pill[data-state="error"] {
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+    }
+
+    .status-pill[data-state="error"] .status-dot {
+      background: var(--danger);
+      box-shadow: 0 0 10px var(--danger);
+    }
+
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.86rem;
+      text-decoration: none;
+      transition: border-color 0.2s ease, transform 0.2s var(--ease), background-color 0.2s ease;
+    }
+
+    .top-btn:hover {
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    .top-btn--icon {
+      width: 42px;
+      padding: 0;
+    }
+
+    .page-main {
+      flex: 1;
+      width: min(1160px, 100%);
+      margin: 0 auto;
+      padding: clamp(24px, 4vw, 44px) clamp(16px, 4vw, 32px) 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .address-hero {
+      position: relative;
+      border-radius: 22px;
+      padding: clamp(22px, 3.6vw, 36px);
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-strong);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .address-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--electric), transparent);
+    }
+
+    .hero-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--f-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-text);
+      margin-bottom: 4px;
+    }
+
+    .hero-title {
+      font-family: var(--f-display);
+      font-size: clamp(1.45rem, 3vw, 2.05rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .hero-desc {
+      margin-top: 6px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      max-width: 62ch;
+    }
+
+    .address-box {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 16px;
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+    }
+
+    .address-display {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      padding: 12px 14px;
+      font-family: var(--f-mono);
+      font-size: clamp(0.95rem, 2.2vw, 1.24rem);
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      outline: none;
+    }
+
+    .copy-main-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 22px;
+      border-radius: 12px;
+      border: 0;
+      background: var(--gold);
+      color: var(--gold-ink);
+      font-family: var(--f-display);
+      font-weight: 800;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, transform 0.2s var(--ease);
+    }
+
+    .copy-main-btn:hover {
+      background: var(--gold-hover);
+      transform: translateY(-1px);
+    }
+
+    .action-bar {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s var(--ease);
+    }
+
+    .action-btn:hover {
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    .action-btn--danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .poll-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--f-mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .custom-drawer {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+    }
+
+    .custom-drawer.open {
+      display: block;
+    }
+
+    .custom-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .prefix-field {
+      flex: 1 1 260px;
+      display: flex;
+      align-items: center;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .prefix-field:focus-within {
+      border-color: var(--gold);
+    }
+
+    .prefix-field input {
+      flex: 1;
+      min-width: 110px;
+      border: 0;
+      background: transparent;
+      padding: 10px 12px;
+      font-family: var(--f-mono);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .domain-suffix {
+      padding: 10px 14px;
+      font-family: var(--f-mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--gold-text);
+      background: color-mix(in srgb, var(--gold) 12%, transparent);
+      border-left: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .custom-hint {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .history-bar {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .history-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .history-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--f-mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .history-chip:hover,
+    .history-chip.active {
+      border-color: var(--gold);
+      color: var(--ink);
+    }
+
+    .notice-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--gold) 10%, var(--surface));
+      border: 1.5px solid color-mix(in srgb, var(--gold) 36%, transparent);
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+
+    .notice-banner[hidden] {
+      display: none;
+    }
+
+    .notice-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 13px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .btn-mini--gold {
+      background: var(--gold);
+      color: var(--gold-ink);
+      border-color: transparent;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+      gap: 18px;
+      min-height: 480px;
+    }
+
+    .panel {
+      border-radius: 20px;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 460px;
+    }
+
+    .panel-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+    }
+
+    .panel-title {
+      font-family: var(--f-display);
+      font-weight: 800;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: var(--gold-ink);
+      font-family: var(--f-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .inbox-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .empty-state {
+      flex: 1;
+      padding: 36px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      color: var(--muted);
+    }
+
+    .radar-ring {
+      width: 60px;
+      height: 60px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: color-mix(in srgb, var(--gold) 14%, transparent);
+      border: 1.5px solid color-mix(in srgb, var(--gold) 45%, transparent);
+      color: var(--gold-text);
+      animation: radarPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes radarPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.35); }
+      50% { box-shadow: 0 0 0 14px rgba(250, 204, 21, 0); }
+    }
+
+    .empty-title {
+      font-family: var(--f-display);
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: var(--ink);
+    }
+
+    .empty-sub {
+      font-size: 0.85rem;
+      max-width: 32ch;
+    }
+
+    .mail-row {
+      width: 100%;
+      text-align: left;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background-color 0.15s ease;
+    }
+
+    .mail-row:hover {
+      background: var(--surface-subtle);
+    }
+
+    .mail-row.active {
+      background: color-mix(in srgb, var(--gold) 14%, var(--surface));
+      border-left: 3px solid var(--gold);
+    }
+
+    .mail-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mail-sender {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .unread-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .mail-time {
+      font-family: var(--f-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .mail-subject {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mail-snippet {
+      font-size: 0.8rem;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .reader-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .reader-meta {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .reader-subject {
+      font-family: var(--f-display);
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .reader-kv {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .reader-kv strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .otp-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--emerald) 14%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--emerald) 40%, transparent);
+    }
+
+    .otp-code {
+      font-family: var(--f-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+    }
+
+    .reader-content {
+      flex: 1;
+      padding: 18px 20px;
+      overflow-y: auto;
+    }
+
+    .reader-iframe {
+      width: 100%;
+      min-height: 320px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
+
+    .reader-pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: var(--f-body);
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+
+    .reader-raw {
+      white-space: pre-wrap;
+      word-break: break-all;
+      font-family: var(--f-mono);
+      font-size: 0.78rem;
+      line-height: 1.55;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      color: var(--muted);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .info-card {
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .info-card h3 {
+      font-family: var(--f-display);
+      font-size: 0.96rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .info-card p {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(5, 7, 13, 0.74);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(560px, 100%);
+      max-height: 90dvh;
+      overflow-y: auto;
+      border-radius: 20px;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-strong);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-family: var(--f-display);
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .field-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      font-family: var(--f-mono);
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+
+    .field-input:focus {
+      border-color: var(--gold);
+      outline: none;
+    }
+
+    .setup-steps {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .setup-steps ol {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .setup-steps code {
+      font-family: var(--f-mono);
+      font-size: 0.78rem;
+      color: var(--gold-text);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 120;
+      padding: 11px 18px;
+      border-radius: 12px;
+      background: var(--gold);
+      color: var(--gold-ink);
+      font-weight: 800;
+      font-size: 0.86rem;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.2s ease, transform 0.2s var(--ease);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 860px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        height: auto;
+        padding: 12px 16px;
+      }
+
+      .address-box {
+        flex-direction: column;
+      }
+
+      .copy-main-btn {
+        width: 100%;
+      }
+
+      .status-pill {
+        display: none;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/components/zenitsu-footer.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="brand-group" aria-label="Kembali ke Beranda AWAN">
+      <span class="brand-tile">
+        <img src="assets/images/awan.png" alt="Logo AWAN" width="42" height="42" />
+      </span>
+      <span>
+        <span class="brand-title">AWAN TempMail</span><br />
+        <span class="brand-sub">@yusriirawan.my.id</span>
+      </span>
+    </a>
+
+    <div class="topbar-actions">
+      <span class="status-pill" id="apiStatusPill" data-state="preview">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="apiStatusText">Mode Pratinjau UI</span>
+      </span>
+      <button type="button" class="top-btn" id="openApiModalBtn">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+        </svg>
+        <span>API Mail</span>
+      </button>
+      <a href="index.html" class="top-btn">Beranda</a>
+      <button type="button" class="top-btn top-btn--icon" id="themeBtn" aria-label="Ganti tema terang atau gelap" title="Ganti tema">
+        <svg class="icon" id="themeIcon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <section class="address-hero" aria-labelledby="heroHeading">
+      <div class="hero-head">
+        <div>
+          <p class="hero-eyebrow">Disposable Custom Domain Mail</p>
+          <h1 class="hero-title" id="heroHeading">Alamat Email Sementara Anda</h1>
+          <p class="hero-desc">
+            Gunakan alamat sementara berdomain <strong>@yusriirawan.my.id</strong> untuk uji coba akun, verifikasi cepat, dan menjaga inbox utama tetap bersih dari spam.
+          </p>
+        </div>
+      </div>
+
+      <div class="address-box">
+        <input
+          type="text"
+          id="emailAddressInput"
+          class="address-display"
+          readonly
+          aria-label="Alamat email sementara aktif"
+          value="memuat@yusriirawan.my.id"
+        />
+        <button type="button" class="copy-main-btn" id="copyAddressBtn">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          <span>Salin</span>
+        </button>
+      </div>
+
+      <div class="action-bar">
+        <div class="action-buttons">
+          <button type="button" class="action-btn" id="refreshBtn">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+              <path d="M21 3v5h-5" />
+            </svg>
+            <span>Segarkan</span>
+          </button>
+          <button type="button" class="action-btn" id="changeBtn" aria-expanded="false" aria-controls="customDrawer">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+            <span>Ubah Alamat</span>
+          </button>
+          <button type="button" class="action-btn action-btn--danger" id="deleteBtn">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18" />
+              <path d="M8 6V4h8v2" />
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+            </svg>
+            <span>Hapus &amp; Buat Baru</span>
+          </button>
+        </div>
+
+        <div class="poll-meta" id="pollMeta">
+          <span id="pollCountdown">Auto-cek menunggu API</span>
+        </div>
+      </div>
+
+      <div class="custom-drawer" id="customDrawer">
+        <form class="custom-form" id="customPrefixForm">
+          <div class="prefix-field">
+            <input
+              type="text"
+              id="customPrefixInput"
+              placeholder="nama-kustom"
+              maxlength="32"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Username email kustom"
+            />
+            <span class="domain-suffix">@yusriirawan.my.id</span>
+          </div>
+          <button type="submit" class="action-btn" style="background: var(--gold); color: var(--gold-ink); border-color: transparent;">
+            Terapkan
+          </button>
+          <button type="button" class="action-btn" id="randomPrefixBtn">Acak Baru</button>
+        </form>
+        <p class="custom-hint">Gunakan huruf kecil, angka, titik (.), garis bawah (_), atau tanda hubung (-). Minimal 3 karakter.</p>
+      </div>
+
+      <div class="history-bar" id="historyBar" hidden>
+        <span class="history-label">Riwayat sesi:</span>
+      </div>
+    </section>
+
+    <div class="notice-banner" id="previewNotice" hidden>
+      <span>
+        <strong>Info Backend:</strong> Halaman statis GitHub Pages tidak dapat menerima SMTP langsung. Hubungkan Cloudflare Email Worker (disertakan di folder <code>cloudflare-worker/</code>) untuk menerima email sungguhan ke <strong>*@yusriirawan.my.id</strong>.
+      </span>
+      <div class="notice-actions">
+        <button type="button" class="btn-mini btn-mini--gold" id="simulateMailBtn">Simulasi Email Masuk</button>
+        <button type="button" class="btn-mini" id="setupFromNoticeBtn">Hubungkan API</button>
+      </div>
+    </div>
+
+    <section class="workspace" aria-label="Kotak masuk dan pembaca pesan">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span>Kotak Masuk</span>
+            <span class="count-badge" id="inboxCount">0</span>
+          </h2>
+          <button type="button" class="btn-mini" id="clearInboxBtn" hidden>Bersihkan</button>
+        </div>
+        <div class="inbox-list" id="inboxList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Pembaca Pesan</h2>
+          <div class="notice-actions" id="readerToolbar" hidden>
+            <button type="button" class="btn-mini" id="toggleRawBtn">Sumber Mentah</button>
+            <button type="button" class="btn-mini" id="deleteMsgBtn">Hapus Pesan</button>
+          </div>
+        </div>
+        <div class="reader-body" id="readerBody"></div>
+      </div>
+    </section>
+
+    <section class="info-grid" aria-label="Ringkasan fitur TempMail">
+      <article class="info-card">
+        <h3>Catch-All @yusriirawan.my.id</h3>
+        <p>Setiap prefix acak maupun kustom langsung valid menerima email begitu Cloudflare Email Routing aktif di domain Anda.</p>
+      </article>
+      <article class="info-card">
+        <h3>Deteksi Kode OTP Otomatis</h3>
+        <p>Pesan verifikasi berisi kode 4 hingga 8 digit langsung memunculkan tombol salin cepat di bagian atas pembaca pesan.</p>
+      </article>
+      <article class="info-card">
+        <h3>Pratinjau HTML Terisolasi</h3>
+        <p>Email HTML dirender di dalam iframe bersandbox tanpa eksekusi skrip agar tetap aman saat membuka tautan verifikasi.</p>
+      </article>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="apiModalTitle">Koneksi API TempMail (@yusriirawan.my.id)</h2>
+        <button type="button" class="top-btn top-btn--icon" id="closeApiModalBtn" aria-label="Tutup pengaturan">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="field-group">
+        <label for="apiUrlInput">URL Cloudflare Worker API</label>
+        <input
+          type="url"
+          id="apiUrlInput"
+          class="field-input"
+          placeholder="https://tempmail-api.yusriirawan.my.id"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="field-group">
+        <label for="apiTokenInput">API Token (Opsional, jika diaktifkan di Worker)</label>
+        <input
+          type="password"
+          id="apiTokenInput"
+          class="field-input"
+          placeholder="Kosongkan jika publik"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="setup-steps">
+        <strong>Cara mengaktifkan email sungguhan (Gratis via Cloudflare):</strong>
+        <ol>
+          <li>Aktifkan <code>Email Routing</code> di dashboard Cloudflare untuk domain <code>yusriirawan.my.id</code>.</li>
+          <li>Deploy worker dari folder <code>cloudflare-worker/</code> dengan <code>npx wrangler deploy</code>.</li>
+          <li>Arahkan aturan <code>Catch-all address</code> di Email Routing ke Worker tersebut.</li>
+          <li>Masukkan URL Worker di atas lalu klik <strong>Uji &amp; Simpan</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="action-btn" id="resetApiBtn">Kembalikan Default</button>
+        <button type="button" class="action-btn" id="saveApiBtn" style="background: var(--gold); color: var(--gold-ink); border-color: transparent;">
+          Uji &amp; Simpan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="zf-footer zf-footer--compact" data-zf-art="assets/images/zenitsu-footer.png">
+    <div class="zf-inner">
+      <div class="zf-compact-bar">
+        <div class="zf-compact-copy">
+          <span>&copy; 2026 <strong>Yusri Irawan (AWAN)</strong> &middot; TempMail @yusriirawan.my.id</span>
+        </div>
+        <a href="index.html" class="zf-compact-home">Kembali ke Beranda</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const DOMAIN = 'yusriirawan.my.id';
+      const DEFAULT_API_BASE = 'https://yusri-tempmail-api.yusriirawan21.workers.dev';
+      const STORAGE_KEYS = {
+        address: 'awan_tempmail_address',
+        history: 'awan_tempmail_history',
+        apiBase: 'awan_tempmail_api_base',
+        apiToken: 'awan_tempmail_api_token',
+        theme: 'zen_theme'
+      };
+
+      const ICONS = {
+        sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+        moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 6.8 6.8 0 0 0 20 14.5Z"/>'
+      };
+
+      const PREFIX_WORDS = [
+        'awan', 'kilat', 'petir', 'langit', 'senja', 'fajar', 'kuro', 'sora',
+        'raijin', 'kaze', 'hikari', 'nova', 'pixel', 'zen', 'delta', 'sigma'
+      ];
+
+      const els = {
+        root: document.documentElement,
+        themeBtn: document.getElementById('themeBtn'),
+        themeIcon: document.getElementById('themeIcon'),
+        apiStatusPill: document.getElementById('apiStatusPill'),
+        apiStatusText: document.getElementById('apiStatusText'),
+        emailInput: document.getElementById('emailAddressInput'),
+        copyBtn: document.getElementById('copyAddressBtn'),
+        refreshBtn: document.getElementById('refreshBtn'),
+        changeBtn: document.getElementById('changeBtn'),
+        deleteBtn: document.getElementById('deleteBtn'),
+        pollCountdown: document.getElementById('pollCountdown'),
+        customDrawer: document.getElementById('customDrawer'),
+        customForm: document.getElementById('customPrefixForm'),
+        customInput: document.getElementById('customPrefixInput'),
+        randomPrefixBtn: document.getElementById('randomPrefixBtn'),
+        historyBar: document.getElementById('historyBar'),
+        previewNotice: document.getElementById('previewNotice'),
+        simulateMailBtn: document.getElementById('simulateMailBtn'),
+        setupFromNoticeBtn: document.getElementById('setupFromNoticeBtn'),
+        inboxCount: document.getElementById('inboxCount'),
+        clearInboxBtn: document.getElementById('clearInboxBtn'),
+        inboxList: document.getElementById('inboxList'),
+        readerToolbar: document.getElementById('readerToolbar'),
+        toggleRawBtn: document.getElementById('toggleRawBtn'),
+        deleteMsgBtn: document.getElementById('deleteMsgBtn'),
+        readerBody: document.getElementById('readerBody'),
+        apiModal: document.getElementById('apiModal'),
+        openApiModalBtn: document.getElementById('openApiModalBtn'),
+        closeApiModalBtn: document.getElementById('closeApiModalBtn'),
+        apiUrlInput: document.getElementById('apiUrlInput'),
+        apiTokenInput: document.getElementById('apiTokenInput'),
+        saveApiBtn: document.getElementById('saveApiBtn'),
+        resetApiBtn: document.getElementById('resetApiBtn'),
+        toast: document.getElementById('toast')
+      };
+
+      const state = {
+        address: '',
+        history: [],
+        apiBase: DEFAULT_API_BASE,
+        apiToken: '',
+        messages: [],
+        selectedId: null,
+        showRaw: false,
+        pollLeft: 10,
+        pollTimer: null,
+        toastTimer: null
+      };
+
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('show');
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2400);
+      }
+
+      function applyTheme(mode) {
+        const isDark = mode === 'dark';
+        els.root.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        try {
+          localStorage.setItem(STORAGE_KEYS.theme, isDark ? 'dark' : 'light');
+        } catch {}
+        els.themeIcon.innerHTML = isDark ? ICONS.sun : ICONS.moon;
+      }
+
+      function randomInt(max) {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const buf = new Uint32Array(1);
+          window.crypto.getRandomValues(buf);
+          return buf[0] % max;
+        }
+        return Math.floor(Math.random() * max);
+      }
+
+      function generatePrefix() {
+        const word = PREFIX_WORDS[randomInt(PREFIX_WORDS.length)];
+        const num = String(1000 + randomInt(9000));
+        return `${word}.${num}`;
+      }
+
+      function sanitizePrefix(raw) {
+        return String(raw || '')
+          .trim()
+          .toLowerCase()
+          .replace(/@.*/, '')
+          .replace(/[^a-z0-9._-]/g, '')
+          .replace(/^[._-]+|[._-]+$/g, '')
+          .slice(0, 32);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatTime(isoOrMs) {
+        const d = new Date(isoOrMs);
+        if (Number.isNaN(d.getTime())) return '';
+        return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function extractOtp(text) {
+        const clean = String(text || '').replace(/<[^>]+>/g, ' ');
+        const contextMatch = clean.match(/(?:kode|code|otp|verifikasi|verification|pin)[^\d]{0,24}(\d{4,8})\b/i);
+        if (contextMatch) return contextMatch[1];
+        const fallback = clean.match(/\b(\d{6})\b/);
+        return fallback ? fallback[1] : null;
+      }
+
+      function saveHistory(addr) {
+        state.history = [addr, ...state.history.filter((a) => a !== addr)].slice(0, 5);
+        try {
+          localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(state.history));
+        } catch {}
+        renderHistory();
+      }
+
+      function renderHistory() {
+        if (state.history.length <= 1) {
+          els.historyBar.hidden = true;
+          return;
+        }
+        els.historyBar.hidden = false;
+        const chips = state.history.map((addr) => {
+          const active = addr === state.address ? ' active' : '';
+          return `<button type="button" class="history-chip${active}" data-addr="${escapeHtml(addr)}">${escapeHtml(addr)}</button>`;
+        }).join('');
+        els.historyBar.innerHTML = `<span class="history-label">Riwayat sesi:</span>${chips}`;
+      }
+
+      function setStatus(mode, text) {
+        els.apiStatusPill.dataset.state = mode;
+        els.apiStatusText.textContent = text;
+        els.previewNotice.hidden = mode === 'live';
+      }
+
+      function setAddress(prefix, shouldFetch = true) {
+        const clean = sanitizePrefix(prefix) || generatePrefix();
+        state.address = `${clean}@${DOMAIN}`;
+        els.emailInput.value = state.address;
+        els.customInput.value = clean;
+        try {
+          localStorage.setItem(STORAGE_KEYS.address, state.address);
+        } catch {}
+        saveHistory(state.address);
+        state.messages = [];
+        state.selectedId = null;
+        state.showRaw = false;
+        renderInbox();
+        renderReader();
+        if (shouldFetch && state.apiBase) {
+          fetchMessages(false);
+        }
+      }
+
+      function buildHeaders() {
+        const headers = { Accept: 'application/json' };
+        if (state.apiToken) {
+          headers.Authorization = `Bearer ${state.apiToken}`;
+        }
+        return headers;
+      }
+
+      async function fetchMessages(announce = false) {
+        if (!state.apiBase) {
+          if (announce) showToast('Mode pratinjau aktif. Hubungkan API Worker untuk menerima email sungguhan.');
+          return;
+        }
+        const url = `${state.apiBase.replace(/\/+$/, '')}/api/messages?to=${encodeURIComponent(state.address)}`;
+        try {
+          const res = await fetch(url, { headers: buildHeaders() });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const list = Array.isArray(data.messages) ? data.messages : [];
+          const prevRead = new Set(state.messages.filter((m) => m.read).map((m) => m.id));
+          state.messages = list.map((m) => ({
+            ...m,
+            read: prevRead.has(m.id) || m.id === state.selectedId
+          }));
+          setStatus('live', 'Terhubung · Live');
+          renderInbox();
+          if (state.selectedId && !state.messages.some((m) => m.id === state.selectedId)) {
+            state.selectedId = null;
+            renderReader();
+          }
+          if (announce) showToast(`Kotak masuk diperbarui (${state.messages.length} pesan).`);
+        } catch (err) {
+          setStatus('error', 'API Tidak Terjangkau');
+          if (announce) showToast(`Gagal memuat kotak masuk: ${err.message}`);
+        }
+      }
+
+      async function loadFullMessage(id) {
+        const target = state.messages.find((m) => m.id === id);
+        if (!target) return;
+        target.read = true;
+        state.selectedId = id;
+        state.showRaw = false;
+        renderInbox();
+        renderReader();
+
+        if (state.apiBase && !target.loadedFull) {
+          const url = `${state.apiBase.replace(/\/+$/, '')}/api/message/${encodeURIComponent(id)}?to=${encodeURIComponent(state.address)}`;
+          try {
+            const res = await fetch(url, { headers: buildHeaders() });
+            if (res.ok) {
+              const full = await res.json();
+              Object.assign(target, full, { loadedFull: true, read: true });
+              renderReader();
+            }
+          } catch {}
+        }
+      }
+
+      async function deleteMessage(id) {
+        if (state.apiBase) {
+          const url = `${state.apiBase.replace(/\/+$/, '')}/api/message/${encodeURIComponent(id)}?to=${encodeURIComponent(state.address)}`;
+          try {
+            await fetch(url, { method: 'DELETE', headers: buildHeaders() });
+          } catch {}
+        }
+        state.messages = state.messages.filter((m) => m.id !== id);
+        if (state.selectedId === id) {
+          state.selectedId = null;
+        }
+        renderInbox();
+        renderReader();
+        showToast('Pesan dihapus.');
+      }
+
+      async function clearInbox() {
+        if (state.apiBase) {
+          const url = `${state.apiBase.replace(/\/+$/, '')}/api/messages?to=${encodeURIComponent(state.address)}`;
+          try {
+            await fetch(url, { method: 'DELETE', headers: buildHeaders() });
+          } catch {}
+        }
+        state.messages = [];
+        state.selectedId = null;
+        renderInbox();
+        renderReader();
+        showToast('Kotak masuk dikosongkan.');
+      }
+
+      function renderInbox() {
+        els.inboxCount.textContent = String(state.messages.length);
+        els.clearInboxBtn.hidden = state.messages.length === 0;
+
+        if (state.messages.length === 0) {
+          const waitingNote = state.apiBase
+            ? `Menunggu pesan masuk ke ${state.address}. Kotak masuk diperiksa otomatis setiap 10 detik.`
+            : `Belum ada pesan. Klik "Simulasi Email Masuk" untuk menguji tampilan, atau hubungkan Cloudflare Worker API untuk menerima email nyata ke ${state.address}.`;
+          els.inboxList.innerHTML = `
+            <div class="empty-state">
+              <div class="radar-ring" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="m3 7 9 6 9-6" />
+                </svg>
+              </div>
+              <p class="empty-title">Kotak masuk masih kosong</p>
+              <p class="empty-sub">${escapeHtml(waitingNote)}</p>
+            </div>
+          `;
+          return;
+        }
+
+        els.inboxList.innerHTML = state.messages.map((m) => {
+          const active = m.id === state.selectedId ? ' active' : '';
+          const dot = m.read ? '' : '<span class="unread-dot" aria-label="Belum dibaca"></span>';
+          const snippet = (m.text || m.html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          return `
+            <button type="button" class="mail-row${active}" data-id="${escapeHtml(m.id)}">
+              <div class="mail-row-top">
+                <span class="mail-sender">${dot}${escapeHtml(m.from || 'Pengirim tidak dikenal')}</span>
+                <span class="mail-time">${escapeHtml(formatTime(m.date))}</span>
+              </div>
+              <div class="mail-subject">${escapeHtml(m.subject || '(Tanpa subjek)')}</div>
+              <div class="mail-snippet">${escapeHtml(snippet || 'Tidak ada pratinjau isi pesan.')}</div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderReader() {
+        const msg = state.messages.find((m) => m.id === state.selectedId);
+        if (!msg) {
+          els.readerToolbar.hidden = true;
+          els.readerBody.innerHTML = `
+            <div class="empty-state">
+              <p class="empty-title">Pilih pesan untuk membaca</p>
+              <p class="empty-sub">Isi pesan, deteksi kode OTP, dan pratinjau HTML terisolasi akan tampil di panel ini.</p>
+            </div>
+          `;
+          return;
+        }
+
+        els.readerToolbar.hidden = false;
+        els.toggleRawBtn.textContent = state.showRaw ? 'Tampilan Normal' : 'Sumber Mentah';
+
+        const otp = extractOtp(`${msg.subject || ''} ${msg.text || ''} ${msg.html || ''}`);
+        const otpHtml = otp ? `
+          <div class="otp-bar">
+            <div>
+              <div style="font-size: 0.76rem; color: var(--muted); font-weight: 700;">Kode Verifikasi Terdeteksi</div>
+              <div class="otp-code">${escapeHtml(otp)}</div>
+            </div>
+            <button type="button" class="btn-mini btn-mini--gold" id="copyOtpBtn" data-otp="${escapeHtml(otp)}">Salin Kode</button>
+          </div>
+        ` : '';
+
+        let bodyMarkup = '';
+        if (state.showRaw) {
+          bodyMarkup = `<pre class="reader-raw">${escapeHtml(msg.raw || msg.html || msg.text || '')}</pre>`;
+        } else if (msg.html) {
+          bodyMarkup = `<iframe class="reader-iframe" sandbox="" referrerpolicy="no-referrer" title="Isi email HTML" srcdoc="${escapeHtml(msg.html)}"></iframe>`;
+        } else {
+          bodyMarkup = `<div class="reader-pre">${escapeHtml(msg.text || '(Isi pesan kosong)')}</div>`;
+        }
+
+        els.readerBody.innerHTML = `
+          <div class="reader-meta">
+            <h3 class="reader-subject">${escapeHtml(msg.subject || '(Tanpa subjek)')}</h3>
+            <div class="reader-kv">
+              <span><strong>Dari:</strong> ${escapeHtml(msg.from || '-')}</span>
+              <span><strong>Ke:</strong> ${escapeHtml(msg.to || state.address)}</span>
+              <span><strong>Waktu:</strong> ${escapeHtml(new Date(msg.date).toLocaleString('id-ID'))}</span>
+            </div>
+            ${otpHtml}
+          </div>
+          <div class="reader-content">${bodyMarkup}</div>
+        `;
+
+        const copyOtpBtn = document.getElementById('copyOtpBtn');
+        if (copyOtpBtn) {
+          copyOtpBtn.addEventListener('click', () => copyText(copyOtpBtn.dataset.otp, 'Kode OTP disalin'));
+        }
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast(`${successMsg}: ${text}`))
+            .catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(`${successMsg}: ${text}`);
+        } catch {
+          showToast(`Salin manual: ${text}`);
+        }
+        ta.remove();
+      }
+
+      function addSimulatedEmail() {
+        const otp = String(100000 + randomInt(900000));
+        const id = `sim-${Date.now()}`;
+        const sample = {
+          id,
+          from: 'AWAN Verify <no-reply@yusriirawan.my.id>',
+          to: state.address,
+          subject: `[Simulasi] Kode Verifikasi Anda: ${otp}`,
+          date: new Date().toISOString(),
+          read: false,
+          loadedFull: true,
+          text: `Halo,\n\nIni adalah contoh simulasi pesan masuk ke ${state.address}.\nKode verifikasi Anda adalah: ${otp}\n\nUntuk menerima email sungguhan dari layanan luar, deploy worker pada folder cloudflare-worker/ lalu masukkan URL-nya di menu API Mail.`,
+          html: `<!DOCTYPE html><html><body style="font-family:system-ui,sans-serif;padding:20px;color:#111827;line-height:1.6;"><h2 style="margin:0 0 8px;">Verifikasi Akun (Simulasi UI)</h2><p>Email ini dikirim secara lokal untuk menguji pembaca pesan pada <strong>${escapeHtml(state.address)}</strong>.</p><div style="display:inline-block;padding:12px 20px;margin:10px 0;border-radius:10px;background:#FEF3C7;border:1px solid #F59E0B;font-family:monospace;font-size:22px;font-weight:700;letter-spacing:4px;">${otp}</div><p style="font-size:13px;color:#4B5563;">Hubungkan Cloudflare Email Worker di tombol <strong>API Mail</strong> untuk menerima email masuk sungguhan.</p></body></html>`,
+          raw: `From: AWAN Verify <no-reply@yusriirawan.my.id>\nTo: ${state.address}\nSubject: [Simulasi] Kode Verifikasi Anda: ${otp}\nDate: ${new Date().toUTCString()}\nContent-Type: text/html; charset=UTF-8`
+        };
+        state.messages.unshift(sample);
+        renderInbox();
+        loadFullMessage(id);
+        showToast('Email simulasi masuk.');
+      }
+
+      function startPolling() {
+        clearInterval(state.pollTimer);
+        if (!state.apiBase) {
+          els.pollCountdown.textContent = 'Auto-cek menunggu API';
+          return;
+        }
+        state.pollLeft = 10;
+        els.pollCountdown.textContent = `Auto-cek dalam ${state.pollLeft}d`;
+        state.pollTimer = setInterval(() => {
+          state.pollLeft -= 1;
+          if (state.pollLeft <= 0) {
+            state.pollLeft = 10;
+            fetchMessages(false);
+          }
+          els.pollCountdown.textContent = `Auto-cek dalam ${state.pollLeft}d`;
+        }, 1000);
+      }
+
+      function openApiModal() {
+        els.apiUrlInput.value = state.apiBase;
+        els.apiTokenInput.value = state.apiToken;
+        els.apiModal.classList.add('open');
+        els.apiUrlInput.focus();
+      }
+
+      function closeApiModal() {
+        els.apiModal.classList.remove('open');
+      }
+
+      async function saveAndTestApi() {
+        const rawUrl = els.apiUrlInput.value.trim().replace(/\/+$/, '');
+        const token = els.apiTokenInput.value.trim();
+        if (!rawUrl) {
+          showToast('Masukkan URL Worker API terlebih dahulu.');
+          return;
+        }
+        let parsed;
+        try {
+          parsed = new URL(rawUrl);
+        } catch {
+          showToast('Format URL tidak valid. Gunakan https://...');
+          return;
+        }
+        if (parsed.protocol !== 'https:' && parsed.hostname !== 'localhost' && parsed.hostname !== '127.0.0.1') {
+          showToast('Gunakan protokol https:// untuk Worker API.');
+          return;
+        }
+
+        els.saveApiBtn.disabled = true;
+        els.saveApiBtn.textContent = 'Menguji...';
+        try {
+          const headers = { Accept: 'application/json' };
+          if (token) headers.Authorization = `Bearer ${token}`;
+          const res = await fetch(`${rawUrl}/api/health`, { headers });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          state.apiBase = rawUrl;
+          state.apiToken = token;
+          try {
+            localStorage.setItem(STORAGE_KEYS.apiBase, rawUrl);
+            localStorage.setItem(STORAGE_KEYS.apiToken, token);
+          } catch {}
+          setStatus('live', 'Terhubung · Live');
+          closeApiModal();
+          startPolling();
+          await fetchMessages(true);
+        } catch (err) {
+          setStatus('error', 'API Tidak Terjangkau');
+          showToast(`Koneksi gagal: ${err.message}`);
+        } finally {
+          els.saveApiBtn.disabled = false;
+          els.saveApiBtn.textContent = 'Uji & Simpan';
+        }
+      }
+
+      function resetToDefaultApi() {
+        state.apiBase = DEFAULT_API_BASE;
+        state.apiToken = '';
+        try {
+          localStorage.removeItem(STORAGE_KEYS.apiBase);
+          localStorage.removeItem(STORAGE_KEYS.apiToken);
+        } catch {}
+        setStatus('live', 'Terhubung · Live');
+        startPolling();
+        closeApiModal();
+        fetchMessages(true);
+      }
+
+      els.themeBtn.addEventListener('click', () => {
+        applyTheme(els.root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      });
+
+      els.copyBtn.addEventListener('click', () => copyText(state.address, 'Alamat disalin'));
+      els.emailInput.addEventListener('click', () => {
+        els.emailInput.select();
+        copyText(state.address, 'Alamat disalin');
+      });
+
+      els.refreshBtn.addEventListener('click', () => {
+        state.pollLeft = 10;
+        fetchMessages(true);
+      });
+
+      els.changeBtn.addEventListener('click', () => {
+        const open = els.customDrawer.classList.toggle('open');
+        els.changeBtn.setAttribute('aria-expanded', String(open));
+        if (open) els.customInput.focus();
+      });
+
+      els.deleteBtn.addEventListener('click', async () => {
+        if (state.apiBase && state.messages.length) {
+          await clearInbox();
+        }
+        setAddress(generatePrefix(), true);
+        showToast('Alamat baru dibuat.');
+      });
+
+      els.customForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cleaned = sanitizePrefix(els.customInput.value);
+        if (cleaned.length < 3) {
+          showToast('Username minimal 3 karakter (huruf, angka, ., _, -).');
+          return;
+        }
+        setAddress(cleaned, true);
+        els.customDrawer.classList.remove('open');
+        els.changeBtn.setAttribute('aria-expanded', 'false');
+        showToast(`Alamat diubah ke ${state.address}`);
+      });
+
+      els.randomPrefixBtn.addEventListener('click', () => {
+        els.customInput.value = generatePrefix();
+      });
+
+      els.historyBar.addEventListener('click', (e) => {
+        const chip = e.target.closest('.history-chip');
+        if (!chip) return;
+        const prefix = sanitizePrefix(chip.dataset.addr);
+        if (prefix) {
+          setAddress(prefix, true);
+          showToast(`Beralih ke ${state.address}`);
+        }
+      });
+
+      els.inboxList.addEventListener('click', (e) => {
+        const row = e.target.closest('.mail-row');
+        if (!row) return;
+        loadFullMessage(row.dataset.id);
+      });
+
+      els.toggleRawBtn.addEventListener('click', () => {
+        state.showRaw = !state.showRaw;
+        renderReader();
+      });
+
+      els.deleteMsgBtn.addEventListener('click', () => {
+        if (state.selectedId) deleteMessage(state.selectedId);
+      });
+
+      els.clearInboxBtn.addEventListener('click', clearInbox);
+      els.simulateMailBtn.addEventListener('click', addSimulatedEmail);
+      els.setupFromNoticeBtn.addEventListener('click', openApiModal);
+      els.openApiModalBtn.addEventListener('click', openApiModal);
+      els.closeApiModalBtn.addEventListener('click', closeApiModal);
+      els.saveApiBtn.addEventListener('click', saveAndTestApi);
+      els.resetApiBtn.addEventListener('click', resetToDefaultApi);
+
+      els.apiModal.addEventListener('click', (e) => {
+        if (e.target === els.apiModal) closeApiModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && els.apiModal.classList.contains('open')) {
+          closeApiModal();
+        }
+      });
+
+      let savedTheme = 'dark';
+      try {
+        const storedTheme = localStorage.getItem(STORAGE_KEYS.theme);
+        if (storedTheme === 'light' || storedTheme === 'dark') savedTheme = storedTheme;
+        const storedHistory = JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || '[]');
+        if (Array.isArray(storedHistory)) state.history = storedHistory.filter((x) => typeof x === 'string' && x.endsWith(`@${DOMAIN}`));
+        state.apiBase = localStorage.getItem(STORAGE_KEYS.apiBase) || DEFAULT_API_BASE;
+        state.apiToken = localStorage.getItem(STORAGE_KEYS.apiToken) || '';
+      } catch {}
+
+      applyTheme(savedTheme);
+
+      let initialPrefix = '';
+      try {
+        const savedAddr = localStorage.getItem(STORAGE_KEYS.address) || '';
+        if (savedAddr.endsWith(`@${DOMAIN}`)) initialPrefix = sanitizePrefix(savedAddr);
+      } catch {}
+
+      if (state.apiBase) {
+        setStatus('live', 'Terhubung · Live');
+      } else {
+        setStatus('preview', 'Mode Pratinjau UI');
+      }
+
+      setAddress(initialPrefix || generatePrefix(), Boolean(state.apiBase));
+      startPolling();
+    })();
+  </script>
+  <script src="assets/components/zenitsu-footer.js" defer></script>
+</body>
+</html>

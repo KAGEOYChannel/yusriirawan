@@ -1,0 +1,12 @@
+name = "yusri-tempmail-api"
+main = "tempmail-worker.js"
+compatibility_date = "2025-05-01"
+
+[vars]
+DOMAIN = "yusriirawan.my.id"
+ALLOWED_ORIGIN = "https://yusriirawan.my.id"
+
+# Ganti id di bawah setelah menjalankan: npx wrangler kv namespace create TEMPMAIL_KV
+[[kv_namespaces]]
+binding = "TEMPMAIL_KV"
+id = "c7faee279bfc42bc9b7d98fcbf060704"
